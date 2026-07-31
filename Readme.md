@@ -70,3 +70,7 @@ content-type: application/json
 ## Swagger UI
 
 ![Swagger UI](screenshots/swagger-ui.png)
+
+## Requirements
+
+- Python 3.10+

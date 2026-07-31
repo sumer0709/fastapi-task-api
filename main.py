@@ -3,7 +3,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel 
 from typing import Optional
-app = FastAPI()
+app = FastAPI( title="Task API",
+    description="A simple in-memory CRUD API for managing tasks.",
+    version="1.0.0")
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
@@ -44,19 +46,19 @@ def root():
 def health():
     return {"status": "ok"}
 
-@app.get('/tasks')
+@app.get("/tasks" ,response_model=list[Task] , summary="Get all tasks" , description="Returns all tasks currently stored in memory.")
 def get_tasks():
     return tasks
 
-@app.get('/tasks/{task_id}')
+@app.get('/tasks/{task_id}', response_model=Task,summary="Get a task",description="Returns a single task by its ID.")
 def get_tasks(task_id: int):
     for task in tasks:
         if task['id'] ==task_id:
             return task
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Task {task_id} not found")  
 
-@app.post('/tasks', status_code=status.HTTP_201_CREATED)
-def create_task(task: TaskCreate):
+@app.post('/tasks', status_code=status.HTTP_201_CREATED  ,  response_model=Task,summary="Create a task",description="Creates a new task with done set to false.")
+def create_task(task: TaskCreate ):
     if not task.title.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Title cannot be empty")
 
@@ -65,7 +67,7 @@ def create_task(task: TaskCreate):
     tasks.append(new_task)
     return new_task
 
-@app.put('/tasks/{task_id}')
+@app.put('/tasks/{task_id}', response_model=Task,summary="Update a task",description="Updates the title and/or completion status of a task.")
 def update_task(task_id: int , updated_task:TaskUpdate):
     if updated_task.title is None and updated_task.done is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Request body must contain at least one field to update")
@@ -81,7 +83,7 @@ def update_task(task_id: int , updated_task:TaskUpdate):
             return task
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Task {task_id} not found")
 
-@app.delete('/tasks/{task_id}', status_code=status.HTTP_204_NO_CONTENT)
+@app.delete('/tasks/{task_id}', status_code=status.HTTP_204_NO_CONTENT ,  summary="Delete a task",description="Deletes a task by its ID.")
 def delete_task(task_id: int):
     for task in tasks:
         if task['id'] == task_id:

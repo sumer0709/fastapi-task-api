@@ -88,6 +88,18 @@ def delete_task(task_id: int):
     for task in tasks:
         if task['id'] == task_id:
             tasks.remove(task)
-            return
+            return 
         
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task id not found")    
+
+@app.get('/status')
+def get_status():
+    total = len(tasks)
+    done=0
+    open=0
+    for task in tasks:
+        if task['done']:
+            done+=1
+        else:
+            open+=1
+    return {"total": total , "done" : done , "open" : open}      

@@ -92,7 +92,7 @@ def delete_task(task_id: int):
         
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task id not found")    
 
-@app.get('/status')
+@app.get('/status' , summary="Get status of all tasks" , description="Gets status of all tasks")
 def get_status():
     total = len(tasks)
     done=0

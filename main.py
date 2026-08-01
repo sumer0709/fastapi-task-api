@@ -3,9 +3,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel 
 from typing import Optional
+from database import init_db
 app = FastAPI( title="Task API",
     description="A simple in-memory CRUD API for managing tasks.",
     version="1.0.0")
+init_db()
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(

@@ -50,11 +50,23 @@ def get_all_tasks():
     return [dict(row) for row in rows]
 
 def get_task_by_id(id : int):
-        conn=get_connection()
-        cursor=conn.cursor()
-        cursor.execute("SELECT * FROM tasks WHERE id = ?" , (id,))
-        row=cursor.fetchone()
-        conn.close()
-        if row :
-             return dict(row)
-        return None
+    conn=get_connection()
+    cursor=conn.cursor()
+    cursor.execute("SELECT * FROM tasks WHERE id = ?" , (id,))
+    row=cursor.fetchone()
+    conn.close()
+    if row :
+        return dict(row)
+    return None
+
+def create_task(title : str):
+    conn=get_connection()
+    cursor=conn.cursor()
+    cursor.execute("""INSERT INTO tasks(title , done) 
+    VALUES(? ,?)
+    RETURNING *
+    """, (title , False))
+    row=cursor.fetchone()
+    conn.commit()
+    return dict(row)
+     

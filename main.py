@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel 
 from typing import Optional
-from database import (init_db , get_all_tasks , get_task_by_id)
+from database import (init_db , get_all_tasks , get_task_by_id , create_task)
 app = FastAPI( title="Task API",
     description="A simple in-memory CRUD API for managing tasks.",
     version="1.0.0")
@@ -54,15 +54,11 @@ def get_tasks(task_id: int):
      raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Task {task_id} not found")  
     return task
 
-@app.post('/tasks', status_code=status.HTTP_201_CREATED  ,  response_model=Task,summary="Create a task",description="Creates a new task with done set to false.")
-def create_task(task: TaskCreate ):
+@app.post('/tasks', status_code=status.HTTP_201_CREATED  ,  response_model=Task,summary="Add a task",description="Creates a new task with done set to false.")
+def add_task(task: TaskCreate ):
     if not task.title.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Title cannot be empty")
-
-    next_id = max(task['id'] for task in tasks) + 1 if tasks else 1
-    new_task = {"id": next_id, "title": task.title, "done":False}
-    tasks.append(new_task)
-    return new_task
+    return create_task(task.title)
 
 @app.put('/tasks/{task_id}', response_model=Task,summary="Update a task",description="Updates the title and/or completion status of a task.")
 def update_task(task_id: int , updated_task:TaskUpdate):

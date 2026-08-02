@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel 
 from typing import Optional
-from database import init_db
+from database import (init_db , get_all_tasks , get_task_by_id)
 app = FastAPI( title="Task API",
     description="A simple in-memory CRUD API for managing tasks.",
     version="1.0.0")
@@ -32,11 +32,6 @@ class TaskUpdate(BaseModel):
     done: Optional[bool] = None
     
 
-tasks = [
-    {"id": 1, "title": "Learn FastAPI", "done": False},
-    {"id": 2, "title": "Build CRUD API", "done": False},
-    {"id": 3, "title": "Learn Swagger", "done": True},
-]
 
 @app.get("/")
 def root():
@@ -48,16 +43,16 @@ def root():
 def health():
     return {"status": "ok"}
 
-@app.get("/tasks" ,response_model=list[Task] , summary="Get all tasks" , description="Returns all tasks currently stored in memory.")
+@app.get("/tasks" ,response_model=list[Task] , summary="Get all tasks" , description="Returns all tasks currently stored in DB.")
 def get_tasks():
-    return tasks
+    return get_all_tasks()
 
 @app.get('/tasks/{task_id}', response_model=Task,summary="Get a task",description="Returns a single task by its ID.")
 def get_tasks(task_id: int):
-    for task in tasks:
-        if task['id'] ==task_id:
-            return task
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Task {task_id} not found")  
+    task=get_task_by_id(task_id)
+    if task is None:
+     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Task {task_id} not found")  
+    return task
 
 @app.post('/tasks', status_code=status.HTTP_201_CREATED  ,  response_model=Task,summary="Create a task",description="Creates a new task with done set to false.")
 def create_task(task: TaskCreate ):

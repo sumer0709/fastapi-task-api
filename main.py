@@ -87,7 +87,7 @@ def delete_task(task_id: int):
         )
 
     return    
-
+"""
 @app.get('/status' , summary="Get status of all tasks" , description="Gets status of all tasks")
 def get_status():
     total = len(tasks)
@@ -98,4 +98,4 @@ def get_status():
             done+=1
         else:
             open+=1
-    return {"total": total , "done" : done , "open" : open}      
+   return {"total": total , "done" : done , "open" : open}"""     

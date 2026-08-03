@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel 
 from typing import Optional
-from database import (init_db , get_all_tasks , get_task_by_id , create_task , update_task_db , delete_task_db)
+from database import (init_db , get_all_tasks , get_task_by_id , create_task , update_task_db , delete_task_db , get_task_status)
 app = FastAPI( title="Task API",
     description="A simple in-memory CRUD API for managing tasks.",
     version="1.0.0")
@@ -87,15 +87,6 @@ def delete_task(task_id: int):
         )
 
     return    
-"""
-@app.get('/status' , summary="Get status of all tasks" , description="Gets status of all tasks")
+@app.get('/stats' , summary="Get status of all tasks" , description="Gets status of all tasks")
 def get_status():
-    total = len(tasks)
-    done=0
-    open=0
-    for task in tasks:
-        if task['done']:
-            done+=1
-        else:
-            open+=1
-   return {"total": total , "done" : done , "open" : open}"""     
+    return get_task_status()    

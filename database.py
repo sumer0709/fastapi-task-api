@@ -120,3 +120,23 @@ def delete_task_db(task_id: int):
     conn.close()
 
     return True
+
+def get_task_status():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT COUNT(*) FROM tasks")
+    total = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM tasks WHERE done = 1")
+    done = cursor.fetchone()[0]
+
+    open_tasks = total - done
+
+    conn.close()
+
+    return {
+        "total": total,
+        "done": done,
+        "open": open_tasks
+    }

@@ -69,4 +69,54 @@ def create_task(title : str):
     row=cursor.fetchone()
     conn.commit()
     return dict(row)
-     
+
+def update_task_db(task_id : int , title=None , done=None):
+    conn=get_connection()
+    cursor=conn.cursor()
+    cursor.execute("SELECT * FROM tasks WHERE id= ?" ,(task_id,))
+    row=cursor.fetchone()
+    if row is None:
+        conn.close()
+        return None
+    task=dict(row)
+    if title is not None:
+        task["title"] = title
+    if done is not None:
+        task["done"]=done
+    cursor.execute(
+        """ 
+        UPDATE tasks SET title = ? , done=?
+        WHERE id=?
+        RETURNING *
+        """,
+        ( task["title"],task["done"],task_id)
+    )        
+    row = cursor.fetchone()
+    conn.commit()
+    conn.close()
+    if row is None:
+        return None
+    return dict(row)
+
+def delete_task_db(task_id: int):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM tasks WHERE id = ?",
+        (task_id,)
+    )
+
+    if cursor.fetchone() is None:
+        conn.close()
+        return False
+
+    cursor.execute(
+        "DELETE FROM tasks WHERE id = ?",
+        (task_id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return True

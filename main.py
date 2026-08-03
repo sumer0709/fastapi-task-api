@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel 
 from typing import Optional
-from database import (init_db , get_all_tasks , get_task_by_id , create_task)
+from database import (init_db , get_all_tasks , get_task_by_id , create_task , update_task_db , delete_task_db)
 app = FastAPI( title="Task API",
     description="A simple in-memory CRUD API for managing tasks.",
     version="1.0.0")
@@ -67,23 +67,26 @@ def update_task(task_id: int , updated_task:TaskUpdate):
     if updated_task.title is not None and not updated_task.title.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Title cannot be empty")
 
-    for task in tasks:
-        if task['id'] == task_id:
-            if updated_task.title is not None:
-                task['title'] = updated_task.title
-            if updated_task.done is not None:
-                task['done'] = updated_task.done
-            return task
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Task {task_id} not found")
+    task=update_task_db(task_id,updated_task.title , updated_task.done)
+           
+    if task is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Task {task_id} not found"
+        )
+    return task
 
 @app.delete('/tasks/{task_id}', status_code=status.HTTP_204_NO_CONTENT ,  summary="Delete a task",description="Deletes a task by its ID.")
 def delete_task(task_id: int):
-    for task in tasks:
-        if task['id'] == task_id:
-            tasks.remove(task)
-            return 
-        
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task id not found")    
+    deleted = delete_task_db(task_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Task id not found"
+        )
+
+    return    
 
 @app.get('/status' , summary="Get status of all tasks" , description="Gets status of all tasks")
 def get_status():

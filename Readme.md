@@ -179,6 +179,8 @@ This query returns every task stored in the SQLite database.
 screenshots/swagger-ui.png
 ```
 
+![Swagger UI](screenshots/swagger-ui.png)
+
 ### SQLite Database
 
 Add a screenshot from **DB Browser for SQLite** showing the `tasks` table.
@@ -188,6 +190,7 @@ Example:
 ```
 screenshots/database.png
 ```
+![DB Browser SQLite](screenshots/database.png)
 
 ---
 
